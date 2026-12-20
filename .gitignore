@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+.idea/
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.kotlin/
+
+# Backend (Node.js / Vercel)
+node_modules/
+backend/node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+backend/.vercel/
