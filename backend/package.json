@@ -1,17 +1,15 @@
 {
-  "name": "backend-tugas-kuliah",
+  "name": "backend-tugas-kuliah-cloudflare",
   "version": "1.0.0",
   "private": true,
-  "description": "Backend (Vercel Serverless Functions) untuk aplikasi Daftar Tugas Kuliah. Database: Supabase.",
-  "type": "commonjs",
-  "engines": {
-    "node": ">=18"
-  },
+  "description": "Backend Serverless di Cloudflare Workers untuk Aplikasi Daftar Tugas Kuliah (Database: Supabase).",
+  "type": "module",
   "scripts": {
-    "dev": "vercel dev",
-    "test:lokal": "node scripts/tes-lokal.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test:live": "node scripts/tes-live.mjs"
   },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.45.0"
+  "devDependencies": {
+    "wrangler": "^4.14.0"
   }
 }

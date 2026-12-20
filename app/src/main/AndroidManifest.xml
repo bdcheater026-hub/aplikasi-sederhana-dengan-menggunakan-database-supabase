@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Izin internet: wajib supaya aplikasi bisa memanggil backend Vercel -->
+    <!-- Izin internet: wajib supaya aplikasi bisa memanggil backend Cloudflare Workers -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

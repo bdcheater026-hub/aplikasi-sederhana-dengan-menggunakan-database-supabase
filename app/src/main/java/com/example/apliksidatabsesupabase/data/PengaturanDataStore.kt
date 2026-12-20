@@ -20,7 +20,7 @@ private object KunciPengaturan {
 /**
  * Menyimpan pengaturan sederhana di HP: nama mahasiswa dan saklar filter "Hanya Belum Selesai".
  * Data kecil pribadi begini lebih cocok pakai DataStore di HP, sedangkan data utama
- * (mata kuliah, tugas, catatan) disimpan online di database Supabase lewat backend Vercel.
+ * (mata kuliah, tugas, catatan) disimpan online di database Supabase lewat backend Cloudflare Workers.
  */
 class PengaturanDataStore(private val context: Context) {
 

@@ -1,0 +1,6 @@
+# Salin file ini menjadi `.dev.vars` jika ingin menjalankan `npx wrangler dev` secara lokal.
+# JANGAN pernah meng-commit file `.dev.vars` yang berisi secret key asli ke GitHub!
+# Untuk production di Cloudflare, simpan secret dengan perintah:
+#   npx wrangler secret put SUPABASE_SECRET_KEY
+
+SUPABASE_SECRET_KEY=isi_secret_key_supabase_kamu_di_sini

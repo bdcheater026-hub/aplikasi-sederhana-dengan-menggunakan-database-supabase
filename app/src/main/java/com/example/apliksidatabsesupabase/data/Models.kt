@@ -10,7 +10,7 @@ import java.util.Locale
 /**
  * Models.kt
  *
- * Isinya class-class Kotlin yang bentuknya SAMA dengan JSON dari backend (Vercel).
+ * Isinya class-class Kotlin yang bentuknya SAMA dengan JSON dari backend (Cloudflare Workers).
  * Library kotlinx.serialization otomatis mengubah JSON <-> object Kotlin.
  *
  * @Serializable = class ini boleh diubah dari/ke JSON

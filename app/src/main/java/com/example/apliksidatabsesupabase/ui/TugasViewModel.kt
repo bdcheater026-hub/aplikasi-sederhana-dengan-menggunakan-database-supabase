@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
  * lalu update state supaya layar ikut berubah.
  * Keuntungannya: data tidak hilang walaupun HP diputar (rotate).
  *
- * Alur data: Layar -> ViewModel -> Repository -> Backend Vercel -> Supabase
+ * Alur data: Layar -> ViewModel -> Repository -> Backend Cloudflare Workers -> Supabase
  */
 class TugasViewModel(application: Application) : AndroidViewModel(application) {
 

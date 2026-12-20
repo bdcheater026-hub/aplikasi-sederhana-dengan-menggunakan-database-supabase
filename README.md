@@ -1,25 +1,28 @@
-# 📚 Aplikasi Daftar Tugas Kuliah (Android + Backend Vercel + Database Supabase)
+# 📚 Aplikasi Daftar Tugas Kuliah (Android + Backend Cloudflare Workers + Database Supabase)
 
-Halo! 👋 Ini project tugas kuliah untuk membuat **aplikasi Android sederhana** yang memakai **database cloud Supabase (PostgreSQL)** dan **backend serverless di Vercel**.
+Halo! 👋 Ini project tugas kuliah untuk membuat **aplikasi Android sederhana** yang memakai **database cloud Supabase (PostgreSQL)** dan **backend serverless di Cloudflare Workers**.
 
-Aplikasinya berfungsi untuk mencatat daftar tugas kuliah lengkap dengan **mata kuliah & dosen pengampu**, **status selesai/belum**, serta **catatan tambahan** di tiap tugas. Semua kode (baik Kotlin di Android maupun Node.js di backend Vercel) sudah dilengkapi **komentar baris demi baris** supaya gampang dipelajari dan dijelaskan waktu presentasi 🙌
+Aplikasinya berfungsi untuk mencatat daftar tugas kuliah lengkap dengan **mata kuliah & dosen pengampu**, **status selesai/belum**, serta **catatan tambahan** di tiap tugas. Semua kode (baik Kotlin di Android maupun JavaScript di Cloudflare Workers) sudah dilengkapi **komentar baris demi baris** supaya gampang dipelajari dan dijelaskan waktu presentasi 🙌
+
+🌐 **Link Backend Live (Cloudflare Workers):**  
+`https://api-tugas-kuliah.rafli-tugas.workers.dev/` *(bisa dibuka langsung di browser untuk cek status aktif)*
 
 ---
 
-## 🏗️ Arsitektur Sistem (Kenapa Pakai Backend Vercel?)
+## 🏗️ Arsitektur Sistem (Kenapa Pakai Backend Cloudflare Workers?)
 
 Aplikasi ini memakai arsitektur **3 lapis (3-Tier Architecture)** seperti aplikasi modern pada umumnya:
 
 ```
-┌───────────────────────────┐       HTTPS (JSON)       ┌───────────────────────────┐     Supabase SDK      ┌───────────────────────────┐
-│     Aplikasi Android      │  ─────────────────────►  │      Backend Vercel       │  ──────────────────►  │     Database Supabase     │
-│ (Kotlin + Jetpack Compose)│  ◄─────────────────────  │  (Node.js Serverless API) │  ◄──────────────────  │   (PostgreSQL - 3 Tabel)  │
+┌───────────────────────────┐       HTTPS (JSON)       ┌───────────────────────────┐      REST / HTTPS     ┌───────────────────────────┐
+│     Aplikasi Android      │  ─────────────────────►  │    Cloudflare Workers     │  ──────────────────►  │     Database Supabase     │
+│ (Kotlin + Jetpack Compose)│  ◄─────────────────────  │  (Serverless Edge API)    │  ◄──────────────────  │   (PostgreSQL - 3 Tabel)  │
 └───────────────────────────┘     Retrofit Client      └───────────────────────────┘   Secret Key (Aman)   └───────────────────────────┘
 ```
 
 **Kenapa nggak tembak database langsung dari HP?**
-1. **Keamanan Key:** `SUPABASE_SECRET_KEY` disimpan aman di *Environment Variables* Vercel, **tidak** ditaruh di kode Android ataupun GitHub. Jadi orang lain nggak bisa membongkar APK untuk mencuri kunci database.
-2. **Row Level Security (RLS):** Ketiga tabel di Supabase diaktifkan RLS-nya tanpa akses publik, sehingga data hanya bisa diakses lewat pintu resmi yaitu backend Vercel kita.
+1. **Keamanan Key:** `SUPABASE_SECRET_KEY` disimpan terenkripsi di *Cloudflare Worker Secrets*, **tidak** ditaruh di kode Android ataupun GitHub. Jadi orang lain nggak bisa membongkar APK untuk mencuri kunci database.
+2. **Row Level Security (RLS):** Ketiga tabel di Supabase diaktifkan RLS-nya tanpa akses publik, sehingga data hanya bisa diakses lewat pintu resmi yaitu backend Cloudflare Workers kita.
 3. **Validasi Terpusat:** Pengecekan input kosong atau ID tidak valid dilakukan di backend sebelum menyentuh database.
 
 ---
@@ -60,13 +63,13 @@ mata_kuliah (1) ──────< (banyak) tugas (1) ──────< (bany
 
 ---
 
-## 🔌 Daftar Endpoint Backend (Vercel API)
+## 🔌 Daftar Endpoint Backend (Cloudflare Workers API)
 
-Di Vercel, setiap file di dalam folder `backend/api/` otomatis menjadi satu endpoint *Serverless Function*:
+Seluruh routing endpoint diatur di dalam [`backend/src/worker.js`](backend/src/worker.js):
 
 | Method | Endpoint | Fungsi | Contoh Body JSON |
 |---|---|---|---|
-| `GET` | `/api` | Cek apakah backend aktif | - |
+| `GET` | `/` atau `/api` | Cek apakah backend aktif | - |
 | `GET` | `/api/mata-kuliah` | Ambil semua mata kuliah (urut abjad) | - |
 | `POST` | `/api/mata-kuliah` | Tambah mata kuliah baru | `{"nama": "Pemrograman Mobile", "dosen": "Pak Budi"}` |
 | `DELETE` | `/api/mata-kuliah?id=1` | Hapus mata kuliah berdasarkan ID | - |
@@ -83,7 +86,7 @@ Di Vercel, setiap file di dalam folder `backend/api/` otomatis menjadi satu endp
 
 ## 📁 Struktur Folder Project (Penjelasan Tiap File)
 
-Satu repository ini berisi **2 bagian sekaligus**: aplikasi Android (`app/`) dan backend Vercel (`backend/`).
+Satu repository ini berisi **2 bagian sekaligus**: aplikasi Android (`app/`) dan backend Cloudflare Workers (`backend/`).
 
 ```
 aplikasi-sederhana-dengan-menggunakan-database-supabase/
@@ -91,7 +94,7 @@ aplikasi-sederhana-dengan-menggunakan-database-supabase/
 ├── app/src/main/java/com/example/apliksidatabsesupabase/   # 📱 KODE APLIKASI ANDROID
 │   ├── MainActivity.kt              -> Pintu masuk utama aplikasi Android
 │   ├── data/
-│   │   ├── ApiConfig.kt             -> Tempat menaruh URL backend Vercel (BASE_URL)
+│   │   ├── ApiConfig.kt             -> Tempat menaruh URL backend Cloudflare Workers (BASE_URL)
 │   │   ├── ApiService.kt            -> Daftar endpoint REST API (Retrofit Interface)
 │   │   ├── RetrofitClient.kt        -> Konfigurasi koneksi HTTP & parser JSON
 │   │   ├── Models.kt                -> Data class Kotlin penampung JSON 3 tabel
@@ -104,22 +107,16 @@ aplikasi-sederhana-dengan-menggunakan-database-supabase/
 │       ├── TugasEvent.kt            -> Daftar aksi user (klik simpan, centang, hapus, dll)
 │       └── theme/                   -> Pengaturan warna (Teal & Amber) dan ukuran font
 │
-└── backend/                                                # ☁️ KODE BACKEND VERCEL
-    ├── api/
-    │   ├── index.js                 -> Endpoint cek status (/api)
-    │   ├── mata-kuliah.js           -> Endpoint CRUD tabel mata_kuliah
-    │   ├── tugas.js                 -> Endpoint CRUD + JOIN tabel tugas
-    │   └── catatan.js               -> Endpoint CRUD tabel catatan
-    ├── lib/
-    │   ├── supabase.js              -> Pembuat koneksi ke Supabase pakai Env Variable
-    │   └── helper.js                -> Fungsi bantu CORS, validasi teks, dan format JSON
+└── backend/                                                # ☁️ KODE BACKEND CLOUDFLARE WORKERS
+    ├── src/
+    │   └── worker.js                -> Kode utama Serverless API (CRUD 3 tabel + JOIN + CORS)
     ├── supabase/
     │   └── schema.sql               -> Query SQL pembuat 3 tabel + RLS di Supabase
     ├── scripts/
-    │   └── tes-lokal.js             -> Skrip tes otomatis seluruh endpoint CRUD
-    ├── vercel.json                  -> Pengaturan routing halaman utama Vercel
-    ├── .env.example                 -> Contoh variabel environment yang wajib diisi
-    └── package.json                 -> Daftar dependensi Node.js (@supabase/supabase-js)
+    │   └── tes-live.mjs             -> Skrip tes otomatis seluruh endpoint CRUD secara live
+    ├── wrangler.jsonc               -> Konfigurasi Cloudflare Workers (nama, vars, observability)
+    ├── .dev.vars.example            -> Contoh file secret untuk testing lokal
+    └── package.json                 -> Skrip perintah dev, deploy, dan test
 ```
 
 ---
@@ -131,47 +128,42 @@ Supaya gampang dijelaskan waktu demo, begini perjalanan datanya dari layar HP sa
 1. **User** mengisi nama tugas, memilih mata kuliah di *dropdown*, lalu menekan tombol **Simpan** di `TugasScreen.kt`.
 2. **UI** mengirim sinyal `TugasEvent.Simpan` ke `TugasViewModel.kt`.
 3. **ViewModel** mengecek apakah input sudah terisi, lalu memanggil `repository.tambahTugas(...)` di *background thread* (Coroutines) supaya layar HP tidak *freeze*.
-4. **Repository & Retrofit** mengirim HTTP request `POST /api/tugas` berisi JSON ke server **Vercel**.
-5. **Backend Vercel (`api/tugas.js`)** menerima JSON tersebut, memvalidasi isinya, lalu menyisipkan baris baru ke tabel `tugas` di **Supabase** dan mengambil hasilnya beserta data `mata_kuliah` (JOIN).
+4. **Repository & Retrofit** mengirim HTTP request `POST /api/tugas` berisi JSON ke URL **Cloudflare Workers**.
+5. **Cloudflare Worker (`src/worker.js`)** menerima JSON tersebut, memvalidasi isinya, lalu menyisipkan baris baru ke tabel `tugas` di **Supabase** dan mengambil hasilnya beserta data `mata_kuliah` (JOIN).
 6. **ViewModel** memanggil `muatUlang()`, memperbarui `TugasUiState`, dan layar **Jetpack Compose** otomatis menampilkan tugas baru tersebut!
 
 ---
 
-## 🚀 Cara Setup & Menjalankan dari Nol
+## 🚀 Cara Menjalankan Aplikasi
 
-### 1. Siapkan Tabel di Supabase
-1. Buka dashboard [Supabase](https://supabase.com/dashboard) dan pilih project kamu.
-2. Masuk ke menu **SQL Editor** → klik **New query**.
-3. Copy-paste seluruh isi file [`backend/supabase/schema.sql`](backend/supabase/schema.sql), lalu klik **Run** (jika tabel sudah dibuat, langkah ini bisa dilewati).
+Backend dan database project ini **sudah aktif di cloud**, jadi aplikasi Android bisa langsung dijalankan!
 
-### 2. Deploy Backend ke Vercel
-1. Buka [vercel.com](https://vercel.com), login dengan akun GitHub, lalu klik **Add New... → Project**.
-2. Pilih repository GitHub ini lalu klik **Import**.
-3. Pada bagian **Root Directory**, klik **Edit** → pilih folder **`backend`** → klik **Continue**.
-4. Buka bagian **Environment Variables**, lalu tambahkan **2 variabel** berikut:
-   - `SUPABASE_URL` = URL project Supabase kamu (contoh: `https://xxxx.supabase.co`)
-   - `SUPABASE_SECRET_KEY` = Secret key Supabase kamu (format `sb_secret_...`)
-5. Klik **Deploy** dan tunggu sekitar 30 detik sampai selesai.
-6. Salin domain Vercel yang didapat (contoh: `https://nama-project-kamu.vercel.app/`). Kalau dibuka di browser, akan muncul tulisan `"Backend Aplikasi Tugas Kuliah (Vercel + Supabase) aktif"`.
-
-### 3. Jalankan Aplikasi di Android Studio
-1. Buka folder project ini di **Android Studio** dan tunggu *Gradle Sync* selesai.
-2. Buka file [`ApiConfig.kt`](app/src/main/java/com/example/apliksidatabsesupabase/data/ApiConfig.kt), lalu ganti `BASE_URL` dengan link Vercel kamu (pastikan diakhiri garis miring `/`):
-   ```kotlin
-   object ApiConfig {
-       const val BASE_URL = "https://nama-project-kamu.vercel.app/"
-   }
+1. **Clone** repository ini:
+   ```bash
+   git clone https://github.com/bdcheater026-hub/aplikasi-sederhana-dengan-menggunakan-database-supabase.git
    ```
-3. Hubungkan HP Android (aktifkan *USB Debugging*) atau nyalakan Emulator, lalu tekan tombol ▶️ **Run 'app'**.
+2. Buka foldernya di **Android Studio** dan tunggu *Gradle Sync* selesai.
+3. Pastikan `BASE_URL` di [`ApiConfig.kt`](app/src/main/java/com/example/apliksidatabsesupabase/data/ApiConfig.kt) mengarah ke `https://api-tugas-kuliah.rafli-tugas.workers.dev/`.
+4. Hubungkan HP Android (aktifkan *USB Debugging*) atau nyalakan Emulator, lalu klik tombol ▶️ **Run 'app'**.
 
-> 💡 **Tips saat pertama mencoba aplikasi:** Tambahkan minimal **1 Mata Kuliah** terlebih dahulu, baru tambahkan **Tugas**, karena setiap tugas wajib terhubung ke satu mata kuliah.
+> 💡 **Tips saat mencoba aplikasi:** Tambahkan minimal **1 Mata Kuliah** terlebih dahulu, baru tambahkan **Tugas**, karena setiap tugas wajib terhubung ke satu mata kuliah.
+
+### Jika Ingin Deploy Ulang Backend Sendiri
+1. Jalankan query [`backend/supabase/schema.sql`](backend/supabase/schema.sql) di **SQL Editor** Supabase.
+2. Masuk ke folder `backend`, install dependensi, simpan secret key, lalu deploy:
+   ```bash
+   cd backend
+   npm install
+   npx wrangler secret put SUPABASE_SECRET_KEY
+   npx wrangler deploy
+   ```
 
 ---
 
 ## 🛠️ Teknologi yang Digunakan
 
 - **Android (Frontend):** Kotlin, Jetpack Compose (Material 3), ViewModel & StateFlow, Coroutines, Retrofit 2 + OkHttp + Kotlinx Serialization, Jetpack DataStore.
-- **Backend:** Node.js Serverless Functions di **Vercel**, `@supabase/supabase-js`.
+- **Backend:** **Cloudflare Workers** (JavaScript ES Module Serverless API, Web Fetch API, Workers Logs & Traces).
 - **Database:** **Supabase** (Managed PostgreSQL) dengan 3 tabel berelasi + Row Level Security (RLS).
 
 ---
@@ -182,7 +174,7 @@ Supaya gampang dijelaskan waktu demo, begini perjalanan datanya dari layar HP sa
 |---|---|
 | Aplikasi Android sederhana | ✅ Aplikasi Daftar Tugas Kuliah (Jetpack Compose) |
 | Menggunakan database Supabase | ✅ PostgreSQL di Supabase (3 tabel berelasi: `mata_kuliah`, `tugas`, `catatan`) |
-| Backend menggunakan Vercel / Cloudflare | ✅ Serverless REST API di **Vercel** (`backend/api/*`) |
+| Backend menggunakan Vercel / Cloudflare | ✅ Serverless REST API di **Cloudflare Workers** (`backend/src/worker.js`) |
 | Komentar kode & README jelas | ✅ Semua file Kotlin & JS dikomentari lengkap + README penjelasan menyeluruh |
 
 ---
@@ -190,4 +182,4 @@ Supaya gampang dijelaskan waktu demo, begini perjalanan datanya dari layar HP sa
 ## 👨‍💻 Pembuat
 
 **Rafli Achmad Nalisga**  
-Project ini dibuat untuk memenuhi tugas kuliah pembuatan aplikasi Android dengan database **Supabase** dan backend **Vercel**. Terima kasih sudah mampir! ⭐
+Project ini dibuat untuk memenuhi tugas kuliah pembuatan aplikasi Android dengan database **Supabase** dan backend **Cloudflare Workers**. Terima kasih sudah mampir! ⭐

@@ -9,7 +9,7 @@ import java.io.IOException
  * TugasRepository.kt
  *
  * Repository = perantara antara ViewModel dan sumber data.
- * Sekarang sumber datanya: backend Vercel (-> Supabase) dan DataStore (pengaturan kecil).
+ * Sekarang sumber datanya: backend Cloudflare Workers (-> Supabase) dan DataStore (pengaturan kecil).
  *
  * Semua fungsi jaringan mengembalikan `Result`:
  *  - Result.success(data)  kalau berhasil
@@ -73,8 +73,8 @@ class TugasRepository(
         // Tidak ada internet / server tidak ketemu (misal BASE_URL belum diganti)
         Result.failure(
             Exception(
-                "Tidak bisa terhubung ke server. Cek koneksi internet dan pastikan " +
-                    "BASE_URL di ApiConfig.kt sudah diisi URL Vercel yang benar."
+                "Tidak bisa terhubung ke server. Cek koneksi internet HP/emulator " +
+                    "dan pastikan backend Cloudflare Workers di ApiConfig.kt aktif."
             )
         )
     } catch (e: HttpException) {

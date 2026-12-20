@@ -69,7 +69,7 @@ fun TugasContent(
         // Judul aplikasi + keterangan sumber data
         Text("Daftar Tugas Kuliah", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Database: Supabase  |  Backend: Vercel",
+            "Database: Supabase  |  Backend: Cloudflare Workers",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

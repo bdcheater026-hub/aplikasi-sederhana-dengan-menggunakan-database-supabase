@@ -52,7 +52,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
 
-    // ----- Koneksi ke backend Vercel (REST API) -----
+    // ----- Koneksi ke backend Cloudflare Workers (REST API) -----
     implementation(libs.retrofit.core)                  // library HTTP client
     implementation(libs.retrofit.kotlinx.serialization) // konversi JSON otomatis
     implementation(libs.okhttp.core)

@@ -7,7 +7,7 @@ import com.example.apliksidatabsesupabase.data.Tugas
 /**
  * UiState = "kumpulan data yang sedang tampil di layar".
  * Kalau ada isi yang berubah, layar otomatis digambar ulang (Compose).
- * Data tugas/mata kuliah/catatan di sini berasal dari Supabase (lewat backend Vercel).
+ * Data tugas/mata kuliah/catatan di sini berasal dari Supabase (lewat backend Cloudflare Workers).
  */
 data class TugasUiState(
     // Daftar tugas dari server (sudah ada info mata kuliahnya hasil JOIN)

@@ -10,7 +10,7 @@ import retrofit2.http.Query
 /**
  * ApiService.kt
  *
- * Daftar "pintu" (endpoint) ke backend Vercel. Retrofit membuat kodenya otomatis
+ * Daftar "pintu" (endpoint) ke backend Cloudflare Workers. Retrofit membuat kodenya otomatis
  * dari interface ini, kita tinggal panggil fungsinya.
  *
  *  @GET    = ambil data      (READ)
